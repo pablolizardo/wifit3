@@ -70,7 +70,7 @@ SettingsT = TypeVar("SettingsT", CpuCrackSettings, HashcatSettings, HashtopolisS
 
 
 class Config:
-    theme: str = "textual-dark"
+    theme: str = "claude-minimal"
     captures_dir: str = "captures"
     save_pcap: bool = True
     save_probed_ssids: bool = False

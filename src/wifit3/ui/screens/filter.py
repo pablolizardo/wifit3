@@ -88,8 +88,8 @@ class FilterBar(HorizontalScroll):
         padding: 0 1;
         overflow-x: hidden;
         overflow-y: hidden;
-        border: round $primary;
-        border-title-color: $primary;
+        border: round $panel;
+        border-title-color: $text-muted;
         border-title-style: bold;
     }
     FilterBar > Label { margin-right: 1; color: $text-muted; }

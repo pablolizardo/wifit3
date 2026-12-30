@@ -527,8 +527,8 @@ class ScannerView(Screen):
         if self.app.pbc_enabled:
             self._write_log(treelog.header(
                 "[bold]WPS PushButton Extraction[/bold] is "
-                "[bold green]enabled[/bold green] [dim](press [bold]w[/bold] to toggle)[/dim]",
-                color="green"))
+                "[b #8aa872]enabled[/] [dim](press [bold]w[/bold] to toggle)[/dim]",
+                color="#8aa872"))
             self._write_log(treelog.leaf(
                 "[dim](automatically retrieves PSK when [bold italic]any[/bold italic] "
                 "WPS button is pressed)[/dim]"))
@@ -545,8 +545,8 @@ class ScannerView(Screen):
         self._logged_auto_crack = enabled
         if enabled:
             self._write_log(treelog.header(
-                "[bold]Auto-crack[/bold] is [bold green]enabled[/bold green] "
-                f"[dim]({Config.auto_crack}, change in Prefs: [bold]ctrl+p[/bold])[/dim]", color="green"))
+                "[bold]Auto-crack[/bold] is [b #8aa872]enabled[/] "
+                f"[dim]({Config.auto_crack}, change in Prefs: [bold]ctrl+p[/bold])[/dim]", color="#8aa872"))
         else:
             self._write_log(treelog.header(
                 "[bold]Auto-crack[/bold] is [orange1]disabled[/orange1] "
