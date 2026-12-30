@@ -497,7 +497,7 @@ class VaultItemView(Vertical):
         height: 1fr;
         align-horizontal: center;
         background: $background;
-        border: heavy $primary;
+        border: round $primary;
         border-title-align: center;
         border-title-color: $primary;
         border-title-style: bold;

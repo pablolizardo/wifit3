@@ -158,7 +158,7 @@ def fakeauth_value_markup(campaign, now: float, compact: bool = False) -> str:
         if fa.next_reauth_at and not compact:
             secs = max(0, int(fa.next_reauth_at - now))
             countdown = f" [dim](re-auth in {secs}s)[/dim]"
-        return f"[green]✓ Associated[/green]{countdown}"
+        return f"[#8aa872]✓ Associated[/#8aa872]{countdown}"
     if fa.state == "authenticating":
         return "[yellow]Associating…[/yellow]"
     if fa.state == "failed":
@@ -269,7 +269,7 @@ def status_under_dash(ap: AccessPoint, array: WlanArray, now: float) -> list[str
     if (ap.akms and ap.rsn_valid) or ap.wpa3:   # RSN (WPA2/3): PMF is meaningful
         parts.append(f"[dim]PMF:[/dim] {pmf_status_markup(ap)}")
     if getattr(ap, "wps", None):
-        lock = "[red]🔒[/red]" if ap.wps_locked else "[green]🔓[/green]"
+        lock = "[red]🔒[/red]" if ap.wps_locked else "[#8aa872]🔓[/#8aa872]"
         ver = f"{ap.wps_version} " if ap.wps_version else ""
         parts.append(f"[dim]WPS:[/dim] {ver}{lock}")
     eap = eap_methods_markup(ap)
@@ -379,9 +379,9 @@ def status_headlines(ap: AccessPoint, array: WlanArray, vault: Vault) -> list[st
     if wep:
         n_ivs = ap.wep.unique_ivs if ap.wep else 0
         if n_ivs:
-            return ["[green]● Listening for WEP IVs[/green]",
+            return ["[#8aa872]● Listening for WEP IVs[/#8aa872]",
                     f"[dim]{n_ivs:,} captured · press Replay to generate more[/dim]"]
-        return ["[green]● Listening for WEP IVs[/green]"]
+        return ["[#8aa872]● Listening for WEP IVs[/#8aa872]"]
 
     if mediatek_sae:
         if crackable_sae_commits:
@@ -389,7 +389,7 @@ def status_headlines(ap: AccessPoint, array: WlanArray, vault: Vault) -> list[st
                     f"[dim]saved to {Config.captures_dir}[/dim]"]
         if ap.sae_commits and not ap.is_hidden:
             return [treelog.on_red("SAE Commit not crackable"), "[dim]not vulnerable to SAEnguine[/dim]"]
-        return ["[green]● Listening for an SAE Commit[/green]",
+        return ["[#8aa872]● Listening for an SAE Commit[/#8aa872]",
                 "[dim]passive: press [italic]SAEnguine[/italic] to harvest[/dim]"]
 
     if ap.wpa3 and not ap.transition_mode and SAE_AKM_SUITES.intersection(ap.akm_suites):
@@ -415,7 +415,7 @@ def status_headlines(ap: AccessPoint, array: WlanArray, vault: Vault) -> list[st
 
     if enc in ("OPEN", ""):
         return ["[dim]● Open network: no handshake to capture[/dim]"]
-    return ["[green]● Listening for handshake + PMKID[/green]",
+    return ["[#8aa872]● Listening for handshake + PMKID[/#8aa872]",
             "[dim]passive: deauth a client to force a handshake[/dim]"]
 
 

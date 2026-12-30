@@ -108,7 +108,7 @@ class VaultTable(Widget):
     VaultTable {
         width: 48;
         height: 1fr;
-        border: heavy $primary;
+        border: round $primary;
         border-title-color: $primary;
         border-title-style: bold;
     }
@@ -241,9 +241,9 @@ class VaultTable(Widget):
             stale = state is not None and state.status is PasswordStatus.STALE
             badges.append(f"[bold {PASSWORD_MISMATCH_COLOR if stale else 'green'}]✓PSK[/]")
         if _has_wps_pin(caps):
-            badges.append("[bold green]✓PIN[/]")
+            badges.append("[bold #8aa872]✓PIN[/]")
         if _has_wep_key(caps):
-            badges.append("[bold green]✓WEP[/]")
+            badges.append("[bold #8aa872]✓WEP[/]")
         markup = f"{name} {' '.join(badges)}{bssid_suffix}".strip()
         return Text.from_markup(markup, emoji=False)
 

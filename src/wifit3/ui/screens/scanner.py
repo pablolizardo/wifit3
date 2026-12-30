@@ -61,7 +61,7 @@ def device_scan_summary(members) -> Optional[str]:
         if lo:
             bands.append("[bold cyan]2[/]" if hi else "[bold cyan]2G[/]")
         if hi:
-            bands.append("[bold green]5G[/]")
+            bands.append("[bold #8aa872]5G[/]")
         tags.append(f"[bold]{m.chipset}[/] ({'+'.join(bands)})")
     noun = "device" if len(members) == 1 else "devices"
     return f"Scanning with [bold cyan]{len(members)}[/] {noun}: {', '.join(tags)}"
@@ -413,7 +413,7 @@ class ScannerView(Screen):
         ap_label = escape(ssid or ev.bssid)
         if isinstance(ev, HandshakeCaptured):
             msg = (
-                f"Captured [bold green]Handshake[/] [dim]({ev.messages_label})[/] on "
+                f"Captured [bold #8aa872]Handshake[/] [dim]({ev.messages_label})[/] on "
                 f"[bold cyan]{ap_label}[/] from [bold]{escape(ev.client_mac)}[/]"
             )
         elif isinstance(ev, UncrackableHandshakeSeen):
@@ -423,13 +423,13 @@ class ScannerView(Screen):
             )
         elif isinstance(ev, PmkidCaptured):
             msg = (
-                f"Captured [bold green]PMKID[/] on [bold cyan]{ap_label}[/] from [bold]{escape(ev.client_mac)}[/]"
+                f"Captured [bold #8aa872]PMKID[/] on [bold cyan]{ap_label}[/] from [bold]{escape(ev.client_mac)}[/]"
             )
         elif isinstance(ev, SaeCommitCaptured):
             if ev.save_result is None:
                 return  # not crackable, or held until the SSID is known
             msg = (
-                f"Captured [bold green]crackable SAE Commit[/] on [bold cyan]{ap_label}[/] to [bold]{escape(ev.client_mac)}[/]"
+                f"Captured [bold #8aa872]crackable SAE Commit[/] on [bold cyan]{ap_label}[/] to [bold]{escape(ev.client_mac)}[/]"
             )
         elif isinstance(ev, PbcWindowOpened):
             if ap is not None:
@@ -440,20 +440,20 @@ class ScannerView(Screen):
             method_label = DECLOAK_METHOD_LABELS.get(ev.method or "", ev.method or "?")
             self._write_log(Text.from_markup(treelog.header(
                 f"[bold]Decloaked[/bold] [cyan]{escape(ev.bssid)}[/cyan] → "
-                f"[green]{escape(ssid or '')}[/green] "
+                f"[#8aa872]{escape(ssid or '')}[/#8aa872] "
                 f"[dim]via {method_label}[/dim]"), emoji=False))
             return
         elif isinstance(ev, WepKeyRecovered):
-            msg = (f"[bold green]✓ WEP KEY[/bold green] on "
+            msg = (f"[bold #8aa872]✓ WEP KEY[/bold #8aa872] on "
                    f"[bold cyan]{ap_label}[/bold cyan] = {escape(wep_key_hex_and_ascii(ev.key_hex))}")
         elif isinstance(ev, WpsPinRecovered):
-            msg = (f"[bold green]✓ WPS PIN[/bold green] on "
+            msg = (f"[bold #8aa872]✓ WPS PIN[/bold #8aa872] on "
                    f"[bold cyan]{ap_label}[/bold cyan] = {escape(ev.pin or EMPTY_PIN_LABEL)}")
         elif isinstance(ev, WpsPskRecovered):
-            msg = (f'[bold green]✓ WPS PSK[/bold green] on '
+            msg = (f'[bold #8aa872]✓ WPS PSK[/bold #8aa872] on '
                    f'[bold cyan]{ap_label}[/bold cyan] = "{escape(ev.psk)}"')
         elif isinstance(ev, WpsPbcPskRecovered):
-            msg = (f'[bold green]✓ WPS PSK[/bold green] [dim](via PushButton)[/dim] on '
+            msg = (f'[bold #8aa872]✓ WPS PSK[/bold #8aa872] [dim](via PushButton)[/dim] on '
                    f'[bold cyan]{ap_label}[/bold cyan] = "{escape(ev.psk)}"')
         else:
             return  # eapol events suppressed in scanner
@@ -576,7 +576,7 @@ class ScannerView(Screen):
             return
         label = escape(ap.ssid_displayable or ap.bssid)
         self._write_log(treelog.header(
-            f"[bold cyan]WPS PBC[/bold cyan] [bold green]Window Open[/bold green] on "
+            f"[bold cyan]WPS PBC[/bold cyan] [bold #8aa872]Window Open[/bold #8aa872] on "
             f"[bold]{label}[/bold] [dim]CH{ap.channel}[/dim]"))
         reasons = self.app.pbc_ignore_reasons(ap)
         if reasons:

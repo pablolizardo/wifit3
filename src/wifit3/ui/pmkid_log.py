@@ -49,7 +49,7 @@ def assoc_req() -> str:
 
 
 def m1(has_pmkid: bool) -> str:
-    tick = "[green]✓[/green]" if has_pmkid else "[red]✗[/red]"
+    tick = "[#8aa872]✓[/#8aa872]" if has_pmkid else "[red]✗[/red]"
     return treelog.branch(f"M1 Message ({_M1_DIR}) PMKID{tick}")
 
 

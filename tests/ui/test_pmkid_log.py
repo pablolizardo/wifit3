@@ -11,7 +11,7 @@ def test_success_tree_full_action_trace():
     assert lines[0] == _HEADER
     assert "Auth request (Client→AP)" in lines[1]
     assert "Assoc. request (Client→AP)" in lines[2]
-    assert "M1 Message (AP→Client) PMKID[green]✓[/green]" in lines[3]
+    assert "M1 Message (AP→Client) PMKID[#8aa872]✓[/#8aa872]" in lines[3]
     assert "├─►" in lines[4] and "✓ PMKID Harvested" in lines[4]
     assert "└─►" in lines[5] and "saved: captures/" in lines[5]
 

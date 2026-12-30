@@ -137,4 +137,4 @@ def test_representative_prefers_the_most_complete_frame():
     agg.on_eapol(_eapol(1, pmkid=False), now=0.0)             # M1 without PMKID …
     agg.on_eapol(_eapol(1, pmkid=True), now=0.1)             # … then one WITH it
     text = "\n".join(agg.tick(now=10.0)[0])
-    assert "M1 ×2" in text and "PMKID[green]✓" in text        # rep = the richer M1
+    assert "M1 ×2" in text and "PMKID[#8aa872]✓" in text        # rep = the richer M1

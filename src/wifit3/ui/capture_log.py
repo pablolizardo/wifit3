@@ -24,7 +24,7 @@ DECLOAK_METHOD_LABELS = {
 
 
 def _tick(ok: bool) -> str:
-    return "[green]✓[/green]" if ok else "[red]✗[/red]"
+    return "[#8aa872]✓[/#8aa872]" if ok else "[red]✗[/red]"
 
 
 def short_sta(mac: str) -> str:
@@ -63,7 +63,7 @@ def saved_psk_markup(matches_saved_psk: Optional[bool]) -> str:
     if matches_saved_psk is None:
         return ""
     if matches_saved_psk:
-        return " [green]✓ saved PSK matches[/green]"
+        return " [#8aa872]✓ saved PSK matches[/#8aa872]"
     return f" [{PASSWORD_MISMATCH_COLOR}]✗ saved PSK doesn't match[/]"
 
 

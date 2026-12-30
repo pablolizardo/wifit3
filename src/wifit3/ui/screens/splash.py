@@ -76,7 +76,7 @@ def load_logo() -> Text:
         pass
 
     # Fallback
-    return Text.from_markup("[bold green]Wifit3[/bold green]\n[dim green]// Wireless Auditor[/dim green]")
+    return Text.from_markup("[bold #8aa872]Wifit3[/bold #8aa872]\n[dim #8aa872]// Wireless Auditor[/dim #8aa872]")
 
 LOGO = load_logo()
 
@@ -410,8 +410,8 @@ class SplashView(Screen):
 
         status = self.query_one("#status-label", Label)
         if res.ok:
-            status.update(f"[bold green]{res.message}[/bold green]")
-            self.notify(f"[green]✓[/green] {res.message}", title="Uninstalled",
+            status.update(f"[bold #8aa872]{res.message}[/bold #8aa872]")
+            self.notify(f"[#8aa872]✓[/#8aa872] {res.message}", title="Uninstalled",
                         severity="information")
         elif res.cancelled:
             status.update(self._ready_prompt())

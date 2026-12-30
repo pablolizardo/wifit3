@@ -36,7 +36,7 @@ def _prompt(iface: WlanInterface, *, disabled: bool, warn: bool, current: bool) 
         text.append("! ", style="orange1 bold")   # plain ASCII: ⚠ is emoji-width and skews the row
     text.append(display_name(iface))
     if current:
-        text.append("  ✓", style="green")
+        text.append("  ✓", style="#8aa872")
     elif disabled:
         band = band_label(iface.supported_channels)
         if band:

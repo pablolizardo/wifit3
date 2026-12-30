@@ -83,18 +83,18 @@ class ConfirmInstallDialog(ModalScreen[bool]):
         for _ in range(5):
             grid.add_column(justify="center", vertical="middle")
         grid.add_row(
-            Panel("Wifit3", border_style="green", expand=False, padding=(0, 1)),
+            Panel("Wifit3", border_style="#8aa872", expand=False, padding=(0, 1)),
             Text("◄──►", style="bold"),
             Panel(self._link_label, border_style="red", expand=False, padding=(0, 1)),
             Text("◄──►", style="bold"),
-            Panel(self._short, border_style="green", expand=False, padding=(0, 1)),
+            Panel(self._short, border_style="#8aa872", expand=False, padding=(0, 1)),
         )
         grid.add_row(
-            Text("✓", style="bold green"),
+            Text("✓", style="bold #8aa872"),
             Text(""),
             Text(" ✗ REQUIRED ", style=f"bold white on {pulse}"),
             Text(""),
-            Text("✓ SUPPORTED", style="bold green"),
+            Text("✓ SUPPORTED", style="bold #8aa872"),
         )
         return grid
 

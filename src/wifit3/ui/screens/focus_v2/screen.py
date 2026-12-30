@@ -1182,7 +1182,7 @@ class FocusViewV2(Screen):
     def _log_pbc_status(self) -> None:
         if self.app.pbc_enabled:
             self._log("[bold]WPS PushButton Extraction[/bold] "
-                      "[bold green]enabled[/bold green] [dim](press w to toggle)[/dim]")
+                      "[bold #8aa872]enabled[/bold #8aa872] [dim](press w to toggle)[/dim]")
         else:
             self._log("[bold]WPS PushButton Extraction[/bold] "
                       "[yellow]disabled[/yellow] [dim](press w to toggle)[/dim]")
@@ -1206,7 +1206,7 @@ class FocusViewV2(Screen):
         if bssid in Config.silenced_bssids:
             Config.silenced_bssids.remove(bssid)
             self._log("[green bold] ● AP [italic]Un[/italic]Silenced ✓[/]")
-            self._log("[dim green]" + treelog.leaf("campaigns enabled, listening for handshakes") + "[/]")
+            self._log("[dim #8aa872]" + treelog.leaf("campaigns enabled, listening for handshakes") + "[/]")
         else:
             Config.silenced_bssids.append(bssid)
             self._log_silenced()
@@ -1633,7 +1633,7 @@ class FocusViewV2(Screen):
         if key is None or ap is None or array is None:
             return
         campaign = verify_campaign(key.type, ap)
-        self._log(f"[bold]Verifying[/] {CREDENTIAL_NAMES[key.type]} [bold green]{escape(key_text(key))}[/] "
+        self._log(f"[bold]Verifying[/] {CREDENTIAL_NAMES[key.type]} [bold #8aa872]{escape(key_text(key))}[/] "
                   f"on [bold cyan]{escape(ap.ssid_displayable or ap.bssid)}[/]")
         started = self._controls.start(campaign, array, ap, key.value, log=self._log)
         if started is None:
