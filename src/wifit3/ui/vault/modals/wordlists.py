@@ -22,6 +22,7 @@ from wifit3.crack.passwords import (DEFAULT_PASSWORDS_PATH, all_ssid_variants, e
 from wifit3.persist.ap_state import DatedHashline
 from wifit3.persist.config import Config, ConfigError, CpuCrackSettings, HashcatSettings
 from wifit3.ui.path_picker import BROWSE_GLYPH, PathPickerModal
+from wifit3.ui.vault.modals.wordlist_gen import WordlistGenModal
 from wifit3.persist.exhaustion import SSID_VARIANTS_IDENTITY, Exhaustion, read_exhaustion, wordlist_identity
 from wifit3.persist.meta import read_bssid_metas
 
@@ -96,6 +97,7 @@ class WordlistConfigModal(ModalScreen[dict]):
         self._bssid = bssid
         self._hashlines = list(hashlines)
         self._capture_ids = list(capture_ids)
+        self._probed_ssids = list(probed_ssids)
         self._extra_passwords = len({*ssid_passwords(probed_ssids), *eap_identity_passwords(eap_identities)})
         self._exhaustion: dict[str, Exhaustion] = {}
         self._wordlists: list[str] = list(self._settings().wordlists)
@@ -182,6 +184,7 @@ class WordlistConfigModal(ModalScreen[dict]):
     def _compose_wordlists(self) -> ComposeResult:
         with Horizontal(id="wordlist-choose-row"):
             yield Button(f"{BROWSE_GLYPH} Choose wordlists", "primary", id="wordlist-choose")
+            yield Button("Generate", variant="primary", id="wordlist-generate")
             yield Button("Clear", variant="error", id="wordlist-clear")
         yield VerticalScroll(id="wordlists", can_focus=False)
 
@@ -301,6 +304,24 @@ class WordlistConfigModal(ModalScreen[dict]):
             return
         self._wordlists = [str(path) for path in paths]
         await self._show_wordlists()
+
+    @on(Button.Pressed, "#wordlist-generate")
+    def _generate_wordlist(self, event: Button.Pressed) -> None:
+        event.stop()
+        self.app.push_screen(WordlistGenModal(self._seed_ssid()), self._wordlist_generated)
+
+    def _seed_ssid(self) -> Optional[str]:
+        for hashline in self._hashlines:
+            name = bytes.fromhex(hashline.line.essid).decode("utf-8", "replace").strip("\x00")
+            if name:
+                return name
+        return self._probed_ssids[0] if self._probed_ssids else None
+
+    async def _wordlist_generated(self, path: Optional[str]) -> None:
+        if path and path not in self._wordlists:
+            self._wordlists.append(path)
+            self._deselected.discard(path)
+            await self._show_wordlists()
 
     def action_cancel(self) -> None:
         self.dismiss(None)
