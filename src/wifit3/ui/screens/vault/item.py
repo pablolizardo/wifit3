@@ -34,6 +34,7 @@ from wifit3.ui.screens.vault.hashlines import (CrackerButton, UncrackedHashlineL
 from wifit3.ui.screens.vault.key_row import KEY_KINDS, KeyRow, key_text
 from wifit3.ui.screens.vault.rows import date_text
 from wifit3.ui.vault.tools_ui import UI_TOOLS
+from wifit3.ui.vault.modals.wordlist_gen import WordlistGenModal
 from wifit3.vault.tools.base import VaultTool
 
 if TYPE_CHECKING:
@@ -179,6 +180,8 @@ class _ApStatePanel(VerticalGroup):
         self._selected_count_label = Label("", classes="selected-count")
         self._cracker_buttons = [CrackerButton(tool) for tool in self.app.vault.manager.tools.values()
                                  if tool.capture_types & HASHLINE_CAPTURE_TYPES]
+        self._wordlist_button = Button("Wordlist", classes="tool-btn",
+                                       tooltip="Generate a wordlist from keywords for this network")
         self._handshake_section = VerticalGroup(classes="uncracked-section")
         self._handshake_count_label = Label("")
         self._handshake_list = UncrackedHandshakeList(classes="uncracked")
@@ -311,6 +314,7 @@ class _ApStatePanel(VerticalGroup):
             yield self._selected_count_label
             with Horizontal(classes="tools"):
                 yield from self._cracker_buttons
+                yield self._wordlist_button
         with self._handshake_section:
             yield Rule(classes="uncracked-rule")
             with Horizontal(classes="section-line"):
@@ -413,6 +417,8 @@ class _ApStatePanel(VerticalGroup):
                 self._launch_sae_tool(event.button.tool)
             else:
                 self._launch_tool(event.button.tool)
+        elif event.button is self._wordlist_button:
+            self._generate_wordlist()
         elif event.button is self._check_button:
             self._check_sae_commit()
         elif event.button is self._dwpa_button:
@@ -425,6 +431,12 @@ class _ApStatePanel(VerticalGroup):
         else:
             return
         event.stop()
+
+    def _generate_wordlist(self) -> None:
+        """Open the wordlist generator seeded with this AP's SSID; the app registers the result."""
+        state = self._state
+        seed = state.ssids[0].displayed_ssid if state is not None and state.ssids else None
+        self.app.push_screen(WordlistGenModal(seed), self.app._wordlist_generated)
 
     def _upload_to_dwpa(self) -> None:
         """The highlighted 4-way and its beacon, alone in a temporary pcap, for DWPA."""

@@ -39,6 +39,7 @@ from .screens.focus_v2 import FocusViewV2
 from .screens.error_modals import FatalErrorModal, RecoverableErrorModal
 from .screens.new_device import NewDeviceDialog
 from .screens.vault.drawer import VaultDrawer
+from .vault.modals.wordlist_gen import WordlistGenModal
 from .clipboard import copy_copyq_text, copy_macos_text, copy_windows_text
 from .pref import PreferencesModal
 from .themes import register_app_themes
@@ -62,6 +63,7 @@ class WifiteApp(App):
     ENABLE_COMMAND_PALETTE = False
     BINDINGS = [
         Binding("v", "toggle_vault", "Vault"),
+        Binding("ctrl+g", "generate_wordlist", "Wordlist"),
         Binding("ctrl+p", "preferences", "Prefs"),
         Binding("q", "quit", "Quit"),
     ]
@@ -553,6 +555,29 @@ class WifiteApp(App):
 
     def action_preferences(self) -> None:
         self.push_screen(PreferencesModal())
+
+    def action_generate_wordlist(self) -> None:
+        """Open the per-network wordlist generator, seeded with the selected AP's SSID."""
+        ap: Optional[AccessPoint] = None
+        if isinstance(self.screen, ScannerView):
+            ap = self.screen.selected_ap()
+        elif isinstance(self.screen, FocusViewV2):
+            ap = self.target_ap
+        self.push_screen(WordlistGenModal(ap.ssid if ap is not None else None),
+                         self._wordlist_generated)
+
+    def _wordlist_generated(self, path: Optional[str]) -> None:
+        if not path:
+            return
+        for settings in (Config.cpu_crack, Config.hashcat):
+            if path not in settings.wordlists:
+                settings.wordlists.append(path)
+        try:
+            Config.save()
+        except ConfigError as e:
+            self.notify(str(e), severity="warning", title="Config")
+        self.notify(f"Wordlist ready: {Path(path).name}, added to CPU Crack + Hashcat",
+                    title="Wordlist")
 
     async def action_quit(self):
         self.persist_config()
