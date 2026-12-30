@@ -5,8 +5,8 @@ from typing import Optional
 
 from wifit3.campaigns.saenguine import SaeCommitCampaign
 from wifit3.chips.driver import FakeMacSupport
-from wifit3.dot11.mac import str_to_mac
 from wifit3.dot11.parser import WlanFrameParser
+from wifit3.dot11.ie import SaePwe
 from wifit3.dot11.rsn import AKM_PSK, AKM_SAE
 from wifit3.dot11.sae import SaeCommitStatus
 from wifit3.models import AccessPoint
@@ -109,13 +109,6 @@ def _campaign(array: WlanArray, target: AccessPoint, simulated_ap: _SimulatedAp)
     return campaign
 
 
-def _beacon(rates: bytes) -> bytes:
-    bssid = str_to_mac(_BSSID)
-    return (b"\x80\x00\x00\x00" + b"\xff" * 6 + bssid + bssid + b"\x00\x00"
-            + bytes(8) + b"\x64\x00" + b"\x11\x00" + b"\x00\x07TESTNET"
-            + bytes([1, len(rates)]) + rates)
-
-
 def _commits_sent(simulated_ap: _SimulatedAp) -> list[bytes]:
     return [f for f in simulated_ap.sent if f[0] == 0xB0]
 
@@ -187,9 +180,9 @@ async def test_silence_resends_hunting_and_pecking():
     assert _statuses_sent(simulated_ap) == [SaeCommitStatus.HUNT_AND_PECK] * 3
 
 
-async def test_an_h2e_only_beacon_sends_hash_to_element():
+async def test_an_h2e_only_ap_sends_hash_to_element():
     target = _target()
-    target.last_beacon_frame = _beacon(bytes.fromhex("3048606cfb"))
+    target.sae_pwe = SaePwe.HASH_TO_ELEMENT_ONLY
     array, simulated_ap = _array(target, [Reply.COMMIT_HASH_TO_ELEMENT])
     campaign = _campaign(array, target, simulated_ap)
     await campaign._loop()
@@ -198,9 +191,20 @@ async def test_an_h2e_only_beacon_sends_hash_to_element():
     assert _statuses_sent(simulated_ap) == [SaeCommitStatus.HASH_TO_ELEMENT]
 
 
-async def test_a_beacon_without_the_h2e_only_selector_sends_hunting_and_pecking():
+async def test_an_h2e_only_ap_sends_hash_to_element_even_with_no_beacon_kept():
     target = _target()
-    target.last_beacon_frame = _beacon(bytes.fromhex("0c183060"))
+    target.sae_pwe = SaePwe.HASH_TO_ELEMENT_ONLY
+    target.last_beacon_frame = None            # the selector came from the scanner, not a kept beacon
+    array, simulated_ap = _array(target, [Reply.COMMIT_HASH_TO_ELEMENT])
+    campaign = _campaign(array, target, simulated_ap)
+    await campaign._loop()
+
+    assert _statuses_sent(simulated_ap) == [SaeCommitStatus.HASH_TO_ELEMENT]
+
+
+async def test_an_ap_offering_both_pwes_sends_hunting_and_pecking():
+    target = _target()
+    target.sae_pwe = SaePwe.BOTH                # H&P is simpler and crackable, so prefer it
     array, simulated_ap = _array(target, [Reply.COMMIT_HUNTING])
     campaign = _campaign(array, target, simulated_ap)
     await campaign._loop()

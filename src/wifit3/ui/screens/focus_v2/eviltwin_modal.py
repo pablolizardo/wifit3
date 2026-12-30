@@ -72,6 +72,8 @@ class EvilTwinInputModal(ModalScreen[Optional[EvilTwinInput]]):
     }
     EvilTwinInputModal #punt-methods { height: auto; margin: 0; }
     EvilTwinInputModal #punt-methods Checkbox { border: none; height: 1; padding: 0 1; background: transparent; }
+    EvilTwinInputModal #karma-row { height: auto; margin: 0; }
+    EvilTwinInputModal #karma-row Checkbox { border: none; height: 1; padding: 0 1; background: transparent; }
     EvilTwinInputModal #warn { color: $text-warning; content-align: center middle; height: auto; display: none; }
     EvilTwinInputModal #button-row { height: auto; align: center middle; margin-top: 1; }
     EvilTwinInputModal #button-row Button { margin: 0 1; }
@@ -140,6 +142,9 @@ class EvilTwinInputModal(ModalScreen[Optional[EvilTwinInput]]):
                 yield Label("Punt cycle", classes="row-label")
                 yield Select([(label, i) for i, (label, *_) in enumerate(_CYCLES)],
                              value=_DEFAULT_CYCLE, allow_blank=False, id="punt-cycle")
+
+            with Vertical(id="karma-row"):
+                yield Checkbox("Karma: answer probes for any SSID", value=False, id="karma")
 
             yield Label("", id="warn")
             with Horizontal(id="button-row"):
@@ -258,7 +263,8 @@ class EvilTwinInputModal(ModalScreen[Optional[EvilTwinInput]]):
         self.dismiss(EvilTwinInput(
             twin_iface=twin, punt_iface=punter, twin_channel=channel, twin_bssid=twin_bssid,
             ssid_bytes=ssid_bytes, punt_modes=self._punt_modes(), csa_channel=None,
-            punt_period_sec=period, punt_once=once))
+            punt_period_sec=period, punt_once=once,
+            karma=self.query_one("#karma", Checkbox).value))
 
     def _punt_modes(self) -> tuple[PuntMode, ...]:
         checked = {"punt-deauth": PuntMode.DEAUTH, "punt-csa": PuntMode.CSA, "punt-btm": PuntMode.BTM}

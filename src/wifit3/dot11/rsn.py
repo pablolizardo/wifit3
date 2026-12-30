@@ -53,6 +53,12 @@ SAE_AKM_SUITES = frozenset({AKM_SAE, AKM_FT_SAE, AKM_SAE_EXT_KEY, AKM_FT_SAE_EXT
 PSK_AKM_SUITES = frozenset({
     AKM_PSK, AKM_FT_PSK, AKM_PSK_SHA256, AKM_FT_PSK_SHA384, AKM_PSK_SHA384,
 })
+# Fast BSS Transition (802.11r) AKMs: an AP offering any of these runs the FT handshake, whose
+# reassociation key reinstallation is the AP-side KRACK variant CVE-2017-13082.
+FT_AKM_SUITES = frozenset({
+    AKM_FT_802_1X, AKM_FT_PSK, AKM_FT_SAE, AKM_FT_802_1X_SUITE_B_192, AKM_FT_FILS_SHA256,
+    AKM_FT_FILS_SHA384, AKM_FT_PSK_SHA384, AKM_FT_802_1X_SHA384, AKM_FT_SAE_EXT_KEY,
+})
 
 
 @dataclass(frozen=True, slots=True)

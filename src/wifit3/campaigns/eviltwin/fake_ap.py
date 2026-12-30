@@ -13,8 +13,8 @@ import enum
 import logging
 import os
 import time
-from dataclasses import dataclass, field
-from typing import Callable, Dict, Optional
+from dataclasses import dataclass, field, replace
+from typing import Callable, Dict, Optional, Set
 
 from wifit3.dot11 import build_deauth
 from wifit3.dot11.ap import (
@@ -52,18 +52,22 @@ class ClientProgress:
 class FakeApStats:
     probes_direct: int = 0
     probes_wildcard: int = 0
+    probes_karma: int = 0                        # directed probes for a foreign SSID, answered in Karma mode
     auth: int = 0
     assoc: int = 0
     m2: int = 0
     clients: Dict[str, ClientProgress] = field(default_factory=dict)
+    karma_ssids: Set[str] = field(default_factory=set)   # the foreign SSIDs Karma has answered as
 
 
 class FakeAP:
     def __init__(self, twin_iface, bss: BssConfig, tsf_zero: float,
-                 rx_source=None, record_m1: Optional[Callable[[bytes], None]] = None):
+                 rx_source=None, record_m1: Optional[Callable[[bytes], None]] = None,
+                 karma: bool = False):
         self.iface = twin_iface
         self.bss = bss
         self.tsf_zero = tsf_zero
+        self.karma = karma
         self.rx_source = rx_source
         self.record_m1 = record_m1 or (lambda _frame: None)
         self.stats = FakeApStats()
@@ -167,6 +171,12 @@ class FakeAP:
         elif pkt.ssid_bytes == self.bss.ssid:
             self.stats.probes_direct += 1
             logger.info("<- Probe Req for our SSID from %s; -> Probe Resp", mac_to_str(client))
+        elif self.karma:
+            self.stats.probes_karma += 1
+            self.stats.karma_ssids.add(pkt.ssid_bytes.decode("utf-8", errors="replace"))
+            logger.info("<- Probe Req for %r from %s; -> Karma Probe Resp", pkt.ssid_bytes, mac_to_str(client))
+            self._tx(build_probe_response(replace(self.bss, ssid=pkt.ssid_bytes), client, self._tsf()))
+            return
         else:
             logger.debug("<- Probe Req for %r from %s; ignored", pkt.ssid_bytes, mac_to_str(client))
             return

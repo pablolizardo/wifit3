@@ -47,7 +47,26 @@ class HashtopolisSettings:
     access_group_name: str | None = None
 
 
-SettingsT = TypeVar("SettingsT", CpuCrackSettings, HashcatSettings, HashtopolisSettings)
+@dataclass
+class WpaSecSettings:
+    """wpa-sec.stanev.org, the free distributed cracking pool. Opt-in: uploads the user's
+    captured traffic to a third party, so a submit happens only when ``enabled`` is set."""
+    enabled: bool = False
+    api_key: str | None = None
+    url: str = "https://wpa-sec.stanev.org"
+
+
+@dataclass
+class AlertSettings:
+    sound: bool = True
+    desktop: bool = True
+    on_found: bool = True
+    on_not_found: bool = True
+    on_capture: bool = False
+
+
+SettingsT = TypeVar("SettingsT", CpuCrackSettings, HashcatSettings, HashtopolisSettings,
+                    WpaSecSettings, AlertSettings)
 
 
 class Config:
@@ -69,6 +88,8 @@ class Config:
     cpu_crack: CpuCrackSettings = CpuCrackSettings()
     hashcat: HashcatSettings = HashcatSettings()
     hashtopolis: HashtopolisSettings = HashtopolisSettings()
+    wpa_sec: WpaSecSettings = WpaSecSettings()
+    alerts: AlertSettings = AlertSettings()
 
     @classmethod
     def is_silenced(cls, bssid: str) -> bool:
@@ -150,6 +171,8 @@ class Config:
                               for name, value in data.items() if name.startswith("hashtopolis_")}
         cls.hashtopolis = _load_table({**legacy_hashtopolis, **_table(data, "hashtopolis")},
                                       cls.hashtopolis)
+        cls.wpa_sec = _load_table(_table(data, "wpa_sec"), cls.wpa_sec)
+        cls.alerts = _load_table(_table(data, "alerts"), cls.alerts)
 
     @classmethod
     def save(cls) -> None:
@@ -171,6 +194,8 @@ class Config:
         text += _table_text("cpu_crack", cls.cpu_crack)
         text += _table_text("hashcat", cls.hashcat)
         text += _table_text("hashtopolis", cls.hashtopolis)
+        text += _table_text("wpa_sec", cls.wpa_sec)
+        text += _table_text("alerts", cls.alerts)
         if cls.decloaked_ssids:
             text += "\n[decloak]\n"
             for bssid, ssid in sorted(cls.decloaked_ssids.items()):

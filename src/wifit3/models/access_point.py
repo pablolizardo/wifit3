@@ -9,7 +9,7 @@ from typing import Dict, List, Optional, Set
 
 from wifit3.dot11.ie import ChannelSwitchAnnouncement, SaePwe
 from wifit3.dot11.pmf import PmfPosture
-from wifit3.dot11.rsn import AKM_OWE, ENTERPRISE_AKM_SUITES, SAE_AKM_SUITES
+from wifit3.dot11.rsn import AKM_OWE, ENTERPRISE_AKM_SUITES, FT_AKM_SUITES, SAE_AKM_SUITES
 from wifit3.dot11.sae import SaeCommit, SaeCommitStatus
 from wifit3.text import displayable_ssid
 
@@ -201,3 +201,9 @@ def no_passphrase(ap: AccessPoint) -> bool:
 def is_mediatek_sae(ap: AccessPoint) -> bool:
     """True when AP is WPA3/SAE and has a MediaTek chipset."""
     return ap.chipset == MEDIATEK_CHIPSET and bool(SAE_AKM_SUITES.intersection(ap.akm_suites))
+
+
+def fast_transition(ap: AccessPoint) -> bool:
+    """True when the AP advertises an 802.11r (FT) AKM, so it runs the FT handshake whose
+    reassociation key reinstallation is the AP-side KRACK variant CVE-2017-13082."""
+    return bool(FT_AKM_SUITES.intersection(ap.akm_suites))

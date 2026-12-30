@@ -32,6 +32,7 @@ from ..campaigns.deauth import DeauthCampaign
 from ..campaigns.eviltwin import EvilTwinCampaign
 from ..campaigns.decloak import DecloakCampaign, KnownDecloakCampaign
 from ..campaigns.saenguine import SaeCommitCampaign
+from ..campaigns.beacon_flood import BeaconFloodCampaign
 
 if TYPE_CHECKING:
     from wifit3.models.access_point import AccessPoint
@@ -40,7 +41,7 @@ if TYPE_CHECKING:
 # Attack-button campaigns in button-row order.
 BUTTON_CAMPAIGNS = [WepCampaign, DeauthCampaign, PmkidHarvestAttack, WpsCampaign,
                     EvilTwinCampaign, SaeCommitCampaign, DecloakCampaign,
-                    KnownDecloakCampaign]
+                    KnownDecloakCampaign, BeaconFloodCampaign]
 
 
 CAMPAIGN_BY_KEY = {cls.key: cls for cls in BUTTON_CAMPAIGNS}

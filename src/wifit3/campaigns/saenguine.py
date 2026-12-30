@@ -13,8 +13,7 @@ from wifit3.crack.sae_recovery import recover_sae_capture
 from wifit3.dot11 import build_deauth, mac_to_str, random_client_mac, status_description, str_to_mac
 from wifit3.dot11.deauth import REASON_DEAUTH_LEAVING
 from wifit3.dot11.ie import SaePwe
-from wifit3.dot11.packet import AuthPacket, BeaconPacket, Packet
-from wifit3.dot11.parser import WlanFrameParser
+from wifit3.dot11.packet import AuthPacket, Packet
 from wifit3.dot11.sae import (AUTH_SAE, AUTH_TR_SEQ_SAE_COMMIT, SaeGroup,
                               STATUS_ANTI_CLOGGING_TOKEN_REQUIRED, SaeCommitStatus, SaeCommit,
                               anti_clogging_token, build_sae_commit, parse_sae_commit)
@@ -123,16 +122,14 @@ class SaeCommitCampaign(Campaign):
             await asyncio.sleep(0.003)
 
     async def _loop(self) -> None:
-        """Send a Commit (hunting-and-pecking unless the beacon says the AP is H2E-only) until the
+        """Send a Commit (hunting-and-pecking unless the AP advertises H2E-only) until the
         AP answers with its own Commit, refuses, or Stop."""
         self.refusal_status = None
         if not is_mediatek_sae(self.ap):
             return
-        method = SaeCommitStatus.HUNT_AND_PECK
-        if self.ap.last_beacon_frame is not None:
-            beacon = WlanFrameParser.parse_80211_frame(self.ap.last_beacon_frame, 0)
-            if isinstance(beacon, BeaconPacket) and beacon.elements.sae_pwe == SaePwe.HASH_TO_ELEMENT_ONLY:
-                method = SaeCommitStatus.HASH_TO_ELEMENT
+        method = (SaeCommitStatus.HASH_TO_ELEMENT
+                  if self.ap.sae_pwe == SaePwe.HASH_TO_ELEMENT_ONLY
+                  else SaeCommitStatus.HUNT_AND_PECK)
 
         lease = self.array.lease(channel=self.ap.channel, bssid=self.bssid_bytes)
         async with lease as iface:

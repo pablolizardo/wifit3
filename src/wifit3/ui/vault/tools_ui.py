@@ -9,6 +9,7 @@ from wifit3.ui.vault.modals.cpu_crack import CpuCrackConfigModal
 from wifit3.ui.vault.modals.hashcat import HashcatConfigModal
 from wifit3.ui.vault.modals.hashtopolis import HashtopolisConfigModal
 from wifit3.ui.vault.modals.sae_crack import SaeCrackConfigModal
+from wifit3.ui.vault.modals.wpa_sec import WpaSecConfigModal
 
 
 class LaunchModalConstructor(Protocol):
@@ -26,4 +27,5 @@ UI_TOOLS: Dict[ToolName, LaunchModalConstructor] = {
     ToolName.CPU_CRACK: CpuCrackConfigModal,
     ToolName.HASHTOPOLIS: HashtopolisConfigModal,
     ToolName.SAE_CPU_CRACK: SaeCrackConfigModal,
+    ToolName.WPA_SEC: WpaSecConfigModal,
 }

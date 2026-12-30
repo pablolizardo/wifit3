@@ -1,7 +1,7 @@
 from wifit3.crack.handshake import crackable_pairs
 from wifit3.dot11.packet import EapolPacket
 from wifit3.models import AccessPoint, HandshakeMessage, Handshake
-from wifit3.models.access_point import eap_only, no_passphrase
+from wifit3.models.access_point import eap_only, fast_transition, no_passphrase
 from wifit3.models.jobs import JobAction, ToolResult, ToolStatus
 
 
@@ -160,3 +160,13 @@ def test_vendor_akm_disqualifies_eap_only_and_no_passphrase():
     mixed = AccessPoint(bssid="02:00:00:00:00:02", akm_suites=[1], vendor_akm_offered=True)
     assert eap_only(enterprise) and no_passphrase(enterprise)
     assert not eap_only(mixed) and not no_passphrase(mixed)
+
+
+def test_fast_transition_detects_ft_akms_only():
+    ft_psk = AccessPoint(bssid="02:00:00:00:00:03", akm_suites=[4])          # FT-PSK
+    ft_sae = AccessPoint(bssid="02:00:00:00:00:04", akm_suites=[2, 9])       # PSK + FT-SAE
+    plain = AccessPoint(bssid="02:00:00:00:00:05", akm_suites=[2, 8])        # PSK + SAE, no FT
+    assert fast_transition(ft_psk)
+    assert fast_transition(ft_sae)
+    assert not fast_transition(plain)
+    assert not fast_transition(AccessPoint(bssid="02:00:00:00:00:06"))

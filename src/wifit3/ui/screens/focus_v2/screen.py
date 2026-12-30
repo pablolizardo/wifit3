@@ -36,6 +36,7 @@ from textual.widgets import Button, Footer, Header, Static
 
 from wifit3.campaigns import treelog
 from wifit3.campaigns.campaign import Campaign
+from wifit3.campaigns.beacon_flood import BeaconFloodCampaign
 from wifit3.campaigns.pmkid import PmkidHarvestAttack
 from wifit3.campaigns.wep import WepCampaign
 from wifit3.campaigns.deauth import DeauthBroadcastOnce, DeauthCampaign, DeauthClientOnce
@@ -56,7 +57,7 @@ from wifit3.dot11.chan import is_dfs_channel
 from wifit3.dot11.pmf import PmfPosture
 from wifit3.errors import SetChannelError
 from wifit3.models import CREDENTIAL_NAMES, AccessPoint, IdSource
-from wifit3.models.access_point import eap_only, is_mediatek_sae, no_passphrase
+from wifit3.models.access_point import eap_only, fast_transition, is_mediatek_sae, no_passphrase
 from wifit3.persist.ap_state import Key, epoch_sort_key
 from wifit3.persist.config import Config
 from wifit3.persist.save import SaveResult
@@ -112,7 +113,7 @@ _ATTACK_BUTTONS = [
     ("btn-decloak", "Decloak"), ("btn-known-decloak", "Decloak"),
     ("btn-gen-ivs", "ARP Replay"), ("btn-chop", "ChopChop"), ("btn-deauth", "AutoDeauth"),
     ("btn-pmkid", "PMKID"), ("btn-wps-pin", "WPS PIN"), ("btn-eviltwin", "EvilTwin"),
-    ("btn-saenguine", "SAEnguine"),
+    ("btn-saenguine", "SAEnguine"), ("btn-beacon-flood", "Beacon Flood"),
     ("btn-verify", "Verify"), ("btn-pbc", "Stop PBC"),
 ]
 
@@ -317,6 +318,7 @@ class FocusViewV2(Screen):
             "wep": self._toggle_generate_ivs, "pmkid": self._toggle_pmkid,
             "wps": self._toggle_wps_pin, "chop": self._toggle_chop,
             "deauth": self._toggle_deauth, "decloak": self._toggle_decloak,
+            "beacon_flood": self._toggle_beacon_flood,
         }
         self._binding_sig: Optional[tuple] = None
         self._rspacer_w = -1                          # last-set spacer width; skip no-op relayouts
@@ -669,6 +671,11 @@ class FocusViewV2(Screen):
             self._log("[bold yellow]PMF Invalid:[/] contradictory MFPC/MFPR advertisement")
             self._log(treelog.leaf("[italic]Deauth[/] disabled because protection is unknown"))
 
+        if fast_transition(ap):
+            self._log("[bold yellow]802.11r (FT) enabled:[/] roaming Fast BSS Transition is on")
+            self._log(treelog.leaf("[dim]Unpatched APs may be exposed to the FT key-reinstallation "
+                                   "attack ([italic]KRACK[/] CVE-2017-13082)[/dim]"))
+
         self._log_persisted_history(ap)
 
         if Config.is_silenced(ap.bssid):
@@ -997,6 +1004,8 @@ class FocusViewV2(Screen):
             self._toggle_eviltwin()
         elif bid == "btn-saenguine":
             self._toggle_saenguine()
+        elif bid == "btn-beacon-flood":
+            self._toggle_beacon_flood()
         elif bid == "btn-gen-ivs":
             self._toggle_generate_ivs()
         elif bid == "btn-chop":
@@ -1383,6 +1392,28 @@ class FocusViewV2(Screen):
         """A capture ends the run and the capture path logs it; only a stop without one is logged here."""
         if not camp.captured:
             self._log(treelog.leaf(treelog.on_red("AutoDeauth stopped")))
+
+    # ----- Beacon Flood ------------------------------------------------------
+
+    def _toggle_beacon_flood(self) -> None:
+        cur = self._controls.current
+        if cur is not None and cur.key == "beacon_flood":
+            self._controls.request_stop()
+        else:
+            self._start_beacon_flood()
+        self.refresh_buttons()
+
+    def _start_beacon_flood(self) -> None:
+        ap = self._target_ap
+        array = self.app.array
+        if not ap or not array:
+            self._log("[red]✗ No target / interface. Aborting Beacon Flood.[/red]")
+            return
+        self._log(f"Starting [bold]Beacon Flood[/bold] on [bold cyan]CH {ap.channel}[/bold cyan]")
+        self._controls.start(BeaconFloodCampaign, array, ap, log=self._log)
+
+    def _finish_beacon_flood(self, camp) -> None:
+        self._log(treelog.leaf(f"[dim]Beacon Flood stopped ({camp.beacons_sent} beacons sent)[/dim]"))
 
     # ----- EvilTwin ----------------------------------------------------------
 

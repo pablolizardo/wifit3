@@ -83,11 +83,12 @@ class _FakeDeauth(DeauthCampaign):
         self.stopped = False
 
 class _FakeEvilTwin(EvilTwinCampaign):
-    def __init__(self, *, captured=False, twin_channel=1, fakeap=None, target=None):
+    def __init__(self, *, captured=False, twin_channel=1, fakeap=None, target=None, karma=False):
         self.stopped = False
         self.captured = captured
         self.twin_channel = twin_channel
         self.fakeap = fakeap
+        self.karma = karma
         self.ap = target or _rsn_ap()
 
 class _FakePmkid(PmkidHarvestAttack):

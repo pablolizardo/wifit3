@@ -62,6 +62,7 @@ class EvilTwinInput:
     csa_channel: Optional[int] = None        # None resolves off the twin channel (see _make_punter)
     punt_period_sec: Optional[float] = 30.0  # None never punts (host only)
     punt_once: bool = False
+    karma: bool = False                      # answer directed probes for any SSID (MANA/Karma)
 
 
 class EvilTwinCampaign(Campaign):
@@ -97,10 +98,15 @@ class EvilTwinCampaign(Campaign):
         if self.fakeap is None:
             return [f"[bold cyan]EvilTwin starting…[/bold cyan] on CH {self.twin_channel}"]
         stats = self.fakeap.stats
-        return [f"[bold cyan]EvilTwin active[/bold cyan] on CH {self.twin_channel}",
-                f"[dim]auth:{stats.auth} · assoc:{stats.assoc} · M2:{stats.m2}[/dim]",
-                f"[dim]probes: {stats.probes_direct} direct · "
-                f"{stats.probes_wildcard} wildcard[/dim]"]
+        headline = "EvilTwin+Karma active" if self.karma else "EvilTwin active"
+        lines = [f"[bold cyan]{headline}[/bold cyan] on CH {self.twin_channel}",
+                 f"[dim]auth:{stats.auth} · assoc:{stats.assoc} · M2:{stats.m2}[/dim]",
+                 f"[dim]probes: {stats.probes_direct} direct · "
+                 f"{stats.probes_wildcard} wildcard[/dim]"]
+        if self.karma:
+            lines.append(f"[dim]karma: {stats.probes_karma} probes · "
+                         f"{len(stats.karma_ssids)} SSIDs lured[/dim]")
+        return lines
 
     def __init__(self, array: WlanArray, ap: AccessPoint, evil_input: EvilTwinInput):
         if not ap.last_beacon_frame:
@@ -117,6 +123,7 @@ class EvilTwinCampaign(Campaign):
         self.same_bssid = self.twin_bssid == ap.bssid
         self.punt_period_sec = evil_input.punt_period_sec
         self.punt_once = evil_input.punt_once
+        self.karma = evil_input.karma
         self.real_beacon = ap.last_beacon_frame
         self.twin_bss = parse_bss_config(self.real_beacon, self.twin_channel,
                                          None if self.same_bssid else str_to_mac(self.twin_bssid),
@@ -157,7 +164,8 @@ class EvilTwinCampaign(Campaign):
             await self.punt_lease.acquire()
         self.fakeap = FakeAP(self.twin_iface, self.twin_bss, self.tsf_zero,
                              rx_source=self.twin_iface,
-                             record_m1=self.array.record_injected_eapol)
+                             record_m1=self.array.record_injected_eapol,
+                             karma=self.karma)
         if self.same_bssid:
             self.array.ignore_stray_beacons(self.twin_bssid, self.twin_channel)
         else:

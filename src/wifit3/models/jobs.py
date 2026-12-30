@@ -7,6 +7,7 @@ class ToolName(StrEnum):
     SAE_CPU_CRACK = "sae_cpu_crack"
     HASHCAT = "hashcat"
     HASHTOPOLIS = "hashtopolis"
+    WPA_SEC = "wpa_sec"
 
 class ToolCapability(IntFlag):
     NONE = 0

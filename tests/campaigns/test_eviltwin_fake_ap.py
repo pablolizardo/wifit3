@@ -132,6 +132,36 @@ async def test_probe_for_other_ssid_ignored():
     assert fap.iface.sent == []
 
 
+def _resp_ssid(frame: bytes) -> bytes:
+    return next(body for tag, body, _raw in iter_information_elements(frame, 36) if tag == 0)
+
+
+async def test_karma_answers_a_foreign_probe_naming_the_probed_ssid():
+    fap = FakeAP(FakeIface(), _bss(_SSID.encode("utf-8")), 0, karma=True)
+    fap.on_rx(_parse(probe_req(_BSSID, _CLIENT, "CoffeeShop")))
+    await _flush()
+    assert fap.stats.probes_karma == 1 and fap.stats.probes_direct == 0
+    assert fap.stats.karma_ssids == {"CoffeeShop"}
+    resp = fap.iface.sent[0]
+    assert resp[:2] == b"\x50\x00" and resp[4:10] == _CLIENT
+    assert _resp_ssid(resp) == b"CoffeeShop"
+
+
+async def test_karma_off_still_ignores_a_foreign_probe():
+    fap = FakeAP(FakeIface(), _bss(_SSID.encode("utf-8")), 0, karma=False)
+    fap.on_rx(_parse(probe_req(_BSSID, _CLIENT, "CoffeeShop")))
+    await _flush()
+    assert fap.stats.probes_karma == 0 and fap.iface.sent == []
+
+
+async def test_karma_still_classifies_direct_and_wildcard_probes():
+    fap = FakeAP(FakeIface(), _bss(_SSID.encode("utf-8")), 0, karma=True)
+    fap.on_rx(_parse(probe_req(_BSSID, _CLIENT, _SSID)))
+    fap.on_rx(_parse(probe_req(_BSSID, _OTHER, "")))
+    await _flush()
+    assert (fap.stats.probes_direct, fap.stats.probes_wildcard, fap.stats.probes_karma) == (1, 1, 0)
+
+
 def _probe_req_for(ssid_bytes: bytes) -> bytes:
     frame = probe_req(_BSSID, _CLIENT, "")                     # 24-byte header, then an empty SSID element
     return frame[:24] + bytes([0, len(ssid_bytes)]) + ssid_bytes + frame[26:]
