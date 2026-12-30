@@ -4,7 +4,7 @@ from rich.markup import escape
 from textual.app import ComposeResult
 from textual.containers import Vertical, Horizontal
 from textual.widget import Widget
-from textual.widgets import Label, Button, ProgressBar
+from textual.widgets import Label, Button, ProgressBar, Static
 
 from wifit3.models.jobs import JobAction, JobState, ToolStatus
 from wifit3.persist.ap_state import PasswordStatus
@@ -36,6 +36,30 @@ _STATUS_STYLE = {
 _STATUS_LABEL = {
     ToolStatus.FAILURE: "NOT FOUND",
 }
+
+# The order filter chips appear in; active work first, outcomes after.
+_CHIP_ORDER = (ToolStatus.RUNNING, ToolStatus.QUEUED, ToolStatus.SUCCESS,
+               ToolStatus.FAILURE, ToolStatus.STOPPED, ToolStatus.ERROR)
+_ACTIVE_STATUSES = frozenset({ToolStatus.RUNNING, ToolStatus.QUEUED})
+_FINISHED_STATUSES = frozenset(ToolStatus) - _ACTIVE_STATUSES
+
+
+def _status_label(status: ToolStatus) -> str:
+    return _STATUS_LABEL.get(status, status.value)
+
+
+class StatusFilterChip(Button):
+    """A toggle in the job toolbar; hides or shows every row of one status, console-style."""
+
+    def __init__(self, status: ToolStatus):
+        super().__init__(classes="job-filter-chip", compact=True)
+        self.status = status
+
+    def sync(self, count: int, hidden: bool) -> None:
+        self.display = count > 0
+        style = "dim" if hidden else _STATUS_STYLE.get(self.status, "black bold on white")
+        self.label = f"[{style}] {_status_label(self.status)} {count} [/]"
+        self.set_class(hidden, "-off")
 
 
 class JobActionButton(Button):
@@ -103,6 +127,10 @@ class JobRow(Horizontal):
         self._compact_name = compact_name
         self._labels: dict[str, str] = {}
         self._percent: float | None = None
+
+    @property
+    def status(self) -> ToolStatus:
+        return self._job.status
 
     def compose(self) -> ComposeResult:
         yield Label(self._name_markup(self._job), classes="job-name")
@@ -206,14 +234,27 @@ class JobTrackerPane(Widget):
     JobTrackerPane .job-pause-btn { min-width: 10; margin-right: 1; }
     JobTrackerPane .job-skip-btn { min-width: 8; margin-right: 1; }
     JobTrackerPane .job-action-btn { min-width: 8; }
+    JobTrackerPane #job-toolbar { height: 1; width: 1fr; }
+    JobTrackerPane .job-filter-chip { margin-right: 1; }
+    JobTrackerPane .job-filter-chip.-off { text-opacity: 55%%; }
+    JobTrackerPane .job-toolbar-spacer { width: 1fr; }
+    JobTrackerPane .job-toolbar-btn { margin-left: 1; }
     """ % {"name": _JOB_NAME_W, "bar": _JOB_BAR_W, "percent": _JOB_PERCENT_W, "status": _JOB_STATUS_W}
 
     def compose(self) -> ComposeResult:
+        with Horizontal(id="job-toolbar"):
+            for status in _CHIP_ORDER:
+                yield StatusFilterChip(status)
+            yield Static(classes="job-toolbar-spacer")
+            yield Button("Only running", classes="job-toolbar-btn", id="job-only-running", compact=True)
+            yield Button("Clear all", classes="job-toolbar-btn", id="job-clear-all",
+                         variant="error", compact=True)
         yield Vertical(id="job-list")
 
     def on_mount(self) -> None:
         self._rows: dict[str, JobRow] = {}
         self._jobs: list[JobState] = []
+        self._hidden: set[ToolStatus] = set()
         self._layout_inputs: tuple = ()
         self.watch(self.app, "active_jobs", self._sync)
 
@@ -244,6 +285,29 @@ class JobTrackerPane(Widget):
                 container.mount(row)
             else:
                 row.sync(job)
+
+        self._sync_toolbar()
+        self._apply_filter()
+
+    def _status_counts(self) -> dict[ToolStatus, int]:
+        counts: dict[ToolStatus, int] = {}
+        for job in self._jobs:
+            counts[job.status] = counts.get(job.status, 0) + 1
+        return counts
+
+    def _sync_toolbar(self) -> None:
+        counts = self._status_counts()
+        for chip in self.query(StatusFilterChip):
+            chip.sync(counts.get(chip.status, 0), chip.status in self._hidden)
+        has_active = any(status in counts for status in _ACTIVE_STATUSES)
+        has_finished = any(status in counts for status in _FINISHED_STATUSES)
+        self.query_one("#job-only-running", Button).display = has_active and has_finished
+        self.query_one("#job-clear-all", Button).display = any(
+            JobAction.CLEAR in job.actions for job in self._jobs)
+
+    def _apply_filter(self) -> None:
+        for row in self._rows.values():
+            row.display = row.status not in self._hidden
 
     def _sync_layout(self) -> None:
         inputs = (self.size.width, tuple(frozenset(job.actions) for job in self._jobs))
@@ -282,6 +346,19 @@ class JobTrackerPane(Widget):
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         button = event.button
+        if isinstance(button, StatusFilterChip):
+            self._hidden ^= {button.status}
+            self._sync_toolbar()
+            self._apply_filter()
+            return
+        if button.id == "job-only-running":
+            self._hidden = set() if self._hidden == set(_FINISHED_STATUSES) else set(_FINISHED_STATUSES)
+            self._sync_toolbar()
+            self._apply_filter()
+            return
+        if button.id == "job-clear-all":
+            self.app.clear_finished_jobs()
+            return
         if isinstance(button, JobPauseButton):
             if button.resumes:
                 self.app.resume_job(button.job_id)

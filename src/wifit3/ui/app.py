@@ -21,7 +21,7 @@ from textual.worker import get_current_worker
 
 from wifit3 import __version__
 from wifit3.chips import log_trace
-from wifit3.models.jobs import JobState, ToolStatus
+from wifit3.models.jobs import JobAction, JobState, ToolStatus
 from wifit3.persist.ap_state import PasswordStatus
 from wifit3.persist.config import Config, ConfigError
 from wifit3.persist.append_only_wordlist import EAP_IDS_FILE_NAME, PROBED_SSIDS_FILE_NAME, AppendOnlyWordlist
@@ -141,6 +141,7 @@ class WifiteApp(App):
     JobTrackerPane.-compact-actions .job-action-btn { min-width: 0; width: auto; }
     JobTrackerPane.-hide-progress .job-bar { display: none; }
     JobTrackerPane.-compact-name .job-name { width: 13; }
+    JobTrackerPane .job-filter-chip, JobTrackerPane .job-toolbar-btn { min-width: 0; width: auto; }
     /* App CSS outranks a widget's DEFAULT_CSS, so lower the global min-width for the
        EvilTwin modal's compact BSSID buttons from here, not the modal. */
     EvilTwinInputModal #bssid-btns Button { min-width: 4; }
@@ -458,6 +459,15 @@ class WifiteApp(App):
         """Remove a finished job, then refresh the tracker immediately."""
         self.vault.manager.clear_job(job_id)
         self.active_jobs = self.vault.manager.get_active_jobs()
+
+    def clear_finished_jobs(self) -> int:
+        """Clear every job offering a Clear action (the finished ones); return how many."""
+        cleared = [job.job_id for job in self.active_jobs if JobAction.CLEAR in job.actions]
+        for job_id in cleared:
+            self.vault.manager.clear_job(job_id)
+        if cleared:
+            self.active_jobs = self.vault.manager.get_active_jobs()
+        return len(cleared)
 
     def _on_devices_changed(self, current, arrived, departed) -> None:
         """DeviceWatch fired. On Splash, refresh the card list; mid-session, prompt to bring up

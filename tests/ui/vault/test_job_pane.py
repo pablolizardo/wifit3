@@ -7,7 +7,7 @@ from textual.widgets import Label
 from tests.ui.wait_until import wait_until
 from wifit3.models.jobs import JobAction, JobState, ToolStatus
 from wifit3.ui.screens.vault.job_pane import (
-    JobActionButton, JobPauseButton, JobRow, JobSkipButton, JobTrackerPane,
+    JobActionButton, JobPauseButton, JobRow, JobSkipButton, JobTrackerPane, StatusFilterChip,
 )
 
 
@@ -256,3 +256,92 @@ def test_action_button_is_hidden_while_a_job_offers_nothing():
     button = JobActionButton(_job(actions=JobAction.NONE))
 
     assert button.display is False
+
+
+def _job_id(job_id, **kwargs):
+    job = _job(**kwargs)
+    job.job_id = job_id
+    return job
+
+
+class ClearTrackingApp(JobPaneApp):
+    def __init__(self):
+        super().__init__()
+        self.cleared = 0
+
+    def clear_finished_jobs(self) -> int:
+        self.cleared += 1
+        self.active_jobs = [j for j in self.active_jobs if JobAction.CLEAR not in j.actions]
+        return self.cleared
+
+
+def _chip(pane, status):
+    return next(c for c in pane.query(StatusFilterChip) if c.status == status)
+
+
+async def test_filter_chips_only_show_for_statuses_present_in_the_queue():
+    app = JobPaneApp()
+    async with app.run_test(size=(140, 24)) as pilot:
+        app.active_jobs = [_job_id("a", status=ToolStatus.RUNNING, actions=JobAction.STOP),
+                           _job_id("b", status=ToolStatus.SUCCESS, actions=JobAction.CLEAR),
+                           _job_id("c", status=ToolStatus.SUCCESS, actions=JobAction.CLEAR)]
+        await wait_until(pilot, lambda: len(app.query(JobRow)) == 3)
+        pane = app.query_one(JobTrackerPane)
+        assert _chip(pane, ToolStatus.RUNNING).display is True
+        assert "2" in str(_chip(pane, ToolStatus.SUCCESS).label)
+        assert _chip(pane, ToolStatus.ERROR).display is False
+
+
+async def test_clicking_a_chip_hides_rows_of_that_status():
+    app = JobPaneApp()
+    async with app.run_test(size=(140, 24)) as pilot:
+        app.active_jobs = [_job_id("run", status=ToolStatus.RUNNING, actions=JobAction.STOP),
+                           _job_id("ok", status=ToolStatus.SUCCESS, actions=JobAction.CLEAR)]
+        await wait_until(pilot, lambda: len(app.query(JobRow)) == 2)
+        pane = app.query_one(JobTrackerPane)
+        _chip(pane, ToolStatus.SUCCESS).press()
+        await pilot.pause()
+        assert pane._rows["ok"].display is False
+        assert pane._rows["run"].display is True
+        _chip(pane, ToolStatus.SUCCESS).press()
+        await pilot.pause()
+        assert pane._rows["ok"].display is True
+
+
+async def test_only_running_hides_finished_rows_and_toggles_back():
+    app = JobPaneApp()
+    async with app.run_test(size=(140, 24)) as pilot:
+        app.active_jobs = [_job_id("run", status=ToolStatus.RUNNING, actions=JobAction.STOP),
+                           _job_id("ok", status=ToolStatus.SUCCESS, actions=JobAction.CLEAR),
+                           _job_id("err", status=ToolStatus.ERROR, actions=JobAction.CLEAR)]
+        await wait_until(pilot, lambda: len(app.query(JobRow)) == 3)
+        pane = app.query_one(JobTrackerPane)
+        pane.query_one("#job-only-running").press()
+        await pilot.pause()
+        assert pane._rows["run"].display is True
+        assert pane._rows["ok"].display is False and pane._rows["err"].display is False
+        pane.query_one("#job-only-running").press()
+        await pilot.pause()
+        assert all(row.display for row in pane._rows.values())
+
+
+async def test_clear_all_asks_the_app_to_clear_finished_jobs():
+    app = ClearTrackingApp()
+    async with app.run_test(size=(140, 24)) as pilot:
+        app.active_jobs = [_job_id("run", status=ToolStatus.RUNNING, actions=JobAction.STOP),
+                           _job_id("ok", status=ToolStatus.SUCCESS, actions=JobAction.CLEAR)]
+        await wait_until(pilot, lambda: len(app.query(JobRow)) == 2)
+        pane = app.query_one(JobTrackerPane)
+        pane.query_one("#job-clear-all").press()
+        await wait_until(pilot, lambda: app.cleared == 1 and len(app.query(JobRow)) == 1)
+        assert "run" in pane._rows and "ok" not in pane._rows
+
+
+async def test_clear_all_button_hides_when_nothing_is_clearable():
+    app = JobPaneApp()
+    async with app.run_test(size=(140, 24)) as pilot:
+        app.active_jobs = [_job_id("run", status=ToolStatus.RUNNING, actions=JobAction.STOP)]
+        await wait_until(pilot, lambda: len(app.query(JobRow)) == 1)
+        pane = app.query_one(JobTrackerPane)
+        assert pane.query_one("#job-clear-all").display is False
+        assert pane.query_one("#job-only-running").display is False
