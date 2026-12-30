@@ -8,7 +8,7 @@ from textual.widgets import Label, Button, ProgressBar, Static
 
 from wifit3.models.jobs import JobAction, JobState, ToolStatus
 from wifit3.persist.ap_state import PasswordStatus
-from wifit3.ui.colors import KEY_CHIP_STYLE
+from wifit3.ui.colors import KEY_CHIP_STYLE, WIN_COLOR
 
 if TYPE_CHECKING:
     from wifit3.ui.app import WifiteApp
@@ -26,7 +26,7 @@ _COLUMNS_WITH_BAR = _COLUMNS_WITHOUT_BAR + 1 + _JOB_BAR_W
 _STATUS_STYLE = {
     ToolStatus.QUEUED: "black bold on white",
     ToolStatus.RUNNING: "black bold on yellow",
-    ToolStatus.SUCCESS: "black bold on lightgreen",
+    ToolStatus.SUCCESS: f"black bold on {WIN_COLOR}",
     ToolStatus.FAILURE: "black bold on orange",
     ToolStatus.ERROR: "black bold on red",
     ToolStatus.STOPPED: "black bold on bright_white",

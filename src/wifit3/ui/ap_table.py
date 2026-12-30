@@ -21,6 +21,7 @@ from textual.reactive import reactive
 from textual.scroll_view import ScrollView
 from textual.strip import Strip
 
+from .colors import WIN_COLOR
 from .encryption_format import EncryptionSummary
 
 # Cap the SSID+badges cell so the capture badges never overflow the column.
@@ -66,10 +67,10 @@ class APRow:
 # (APRow attribute, colour, glyph) for the badges left of the SSID.
 _BADGES = (
     ("silenced", "red", "✗S"),
-    ("has_handshake", "green", "✓HS"),
-    ("has_pmkid", "green", "✓PMK"),
-    ("has_wep_key", "green", "✓WEP"),
-    ("has_wps_psk", "green", "✓WPS"),
+    ("has_handshake", WIN_COLOR, "✓HS"),
+    ("has_pmkid", WIN_COLOR, "✓PMK"),
+    ("has_wep_key", WIN_COLOR, "✓WEP"),
+    ("has_wps_psk", WIN_COLOR, "✓WPS"),
 )
 
 

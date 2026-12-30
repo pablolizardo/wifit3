@@ -10,14 +10,15 @@ from wifit3.dot11.ie import SaePwe
 from wifit3.dot11.sae import SaeCommitStatus
 from wifit3.models import AccessPoint
 from wifit3.models.access_point import eap_only
+from wifit3.ui.colors import WIN_COLOR
 
 
 # Actionability palette: color signals what's worth targeting:
-#   bright_green = attackable today (we have an attack)
-#   yellow       = interesting but no attack yet (PRs welcome)
-#   red          = out of scope (we don't support cracking this protocol)
-#   dim (muted)  = no attack needed (OPEN networks)
-_ATTACKABLE = "bright_green"
+#   WIN_COLOR (sage) = attackable today (we have an attack)
+#   yellow           = interesting but no attack yet (PRs welcome)
+#   red              = out of scope (we don't support cracking this protocol)
+#   dim (muted)      = no attack needed (OPEN networks)
+_ATTACKABLE = WIN_COLOR
 _NO_ATTACK_YET = "yellow"
 _OUT_OF_SCOPE = "red"
 

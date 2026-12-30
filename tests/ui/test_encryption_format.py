@@ -12,7 +12,7 @@ def _ap(**kw) -> AccessPoint:
 def test_wep_is_attackable_with_iv_count():
     ap = _ap(encryption="WEP", wep=WepStats(unique_ivs=1234))
     m = format_encryption_markup(ap, detailed=False, muted="dim")
-    assert "[bright_green]WEP[/bright_green]" in m
+    assert "[#8aa872]WEP[/#8aa872]" in m
     assert "1.2k IVs" in m
 
 
@@ -26,7 +26,7 @@ def test_wep_detailed_omits_iv_count():
     must not duplicate it."""
     ap = _ap(encryption="WEP", wep=WepStats(unique_ivs=1234))
     assert format_encryption_markup(ap, detailed=True) == (
-        "[bright_green]WEP[/bright_green]"
+        "[#8aa872]WEP[/#8aa872]"
     )
 
 
@@ -85,13 +85,13 @@ def test_unmapped_known_akms_remain_visible_beside_compact_tokens():
 
 def test_wpa2_psk_stays_attackable_green():
     m = format_encryption_markup(_ap(akms=["PSK"], akm_suites=[2]), muted="dim")
-    assert "[bright_green]WPA2[/bright_green]" in m
+    assert "[#8aa872]WPA2[/#8aa872]" in m
 
 
 def test_wpa2_enterprise_is_not_painted_attackable():
     m = format_encryption_markup(_ap(akms=["EAP"], akm_suites=[1]), muted="dim")
     assert "[yellow]WPA2[/yellow]" in m
-    assert "bright_green" not in m
+    assert "#8aa872" not in m
     assert "(EAP)" in m
 
 
@@ -114,7 +114,7 @@ def test_wpa3_personal_transition_keeps_attackable_wpa2_half():
         _ap(akms=["PSK", "SAE"], akm_suites=[2, 8], wpa3=True, transition_mode=True),
         muted="dim",
     )
-    assert "[bright_red]WPA3[/bright_red]→[bright_green]2[/bright_green]" in m
+    assert "[bright_red]WPA3[/bright_red]→[#8aa872]2[/#8aa872]" in m
     assert "(PSK/SAE)" in m
 
 
@@ -125,14 +125,14 @@ def test_wpa3_enterprise_transition_is_not_attackable():
     )
     assert "[yellow]WPA3[/yellow]→[yellow]2[/yellow]" in m
     assert "(EAP/EAP256)" in m
-    assert "bright_green" not in m
+    assert "#8aa872" not in m
 
 
 def test_mixed_psk_and_eap_stays_attackable():
     m = format_encryption_markup(
         _ap(akms=["PSK", "EAP"], akm_suites=[2, 1]), muted="dim",
     )
-    assert "[bright_green]WPA2[/bright_green]" in m
+    assert "[#8aa872]WPA2[/#8aa872]" in m
     assert "(PSK/EAP)" in m
 
 
@@ -141,26 +141,26 @@ def test_wpa2_psk_sha384_only_is_not_painted_attackable():
     ENCRYPT cell must not promise an attack."""
     m = format_encryption_markup(_ap(akms=["PSK-SHA384"], akm_suites=[0x14]), muted="dim")
     assert "[yellow]WPA2[/yellow]" in m
-    assert "bright_green" not in m
+    assert "#8aa872" not in m
 
 
 def test_wpa2_ft_psk_sha384_only_is_not_painted_attackable():
     m = format_encryption_markup(_ap(akms=["FT-PSK-SHA384"], akm_suites=[0x13]), muted="dim")
     assert "[yellow]WPA2[/yellow]" in m
-    assert "bright_green" not in m
+    assert "#8aa872" not in m
 
 
 def test_wpa2_ft_psk_only_is_painted_attackable():
     """FT-PSK (AKM 4) now has a -m 22000 WPA*04 crack path (upstream 302d0389), so the
     ENCRYPT cell reads attackable; only FT-PSK-SHA384 stays out."""
     m = format_encryption_markup(_ap(akms=["FT-PSK"], akm_suites=[4]), muted="dim")
-    assert "[bright_green]WPA2[/bright_green]" in m
+    assert "[#8aa872]WPA2[/#8aa872]" in m
 
 
 def test_fils_enterprise_is_not_painted_attackable():
     m = format_encryption_markup(_ap(akms=["FILS-SHA256"], akm_suites=[14]), muted="dim")
     assert "[yellow]WPA2[/yellow]" in m
-    assert "bright_green" not in m
+    assert "#8aa872" not in m
 
 
 def test_vendor_only_akm_is_known_unsupported():
