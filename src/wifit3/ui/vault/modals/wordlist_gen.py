@@ -87,7 +87,8 @@ class WordlistGenModal(ModalScreen[Optional[str]]):
 
     @work(thread=True)
     def _generate(self, keywords: List[str], combine: bool, years: bool) -> None:
-        path = output_path(Config.captures_dir, keywords[0])
+        path = output_path(Config.wordlists_dir, keywords[0])
+        path.parent.mkdir(parents=True, exist_ok=True)
         count = wordlist_gen.write_wordlist(path, keywords, combine=combine, include_years=years)
         self.app.call_from_thread(self._done, str(path), count)
 

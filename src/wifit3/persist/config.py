@@ -72,6 +72,7 @@ SettingsT = TypeVar("SettingsT", CpuCrackSettings, HashcatSettings, HashtopolisS
 class Config:
     theme: str = "claude-minimal"
     captures_dir: str = "captures"
+    wordlists_dir: str = "wordlists"
     save_pcap: bool = True
     save_probed_ssids: bool = False
     log_level: str = "info"
@@ -136,6 +137,7 @@ class Config:
         except (OSError, tomllib.TOMLDecodeError) as e:
             raise ConfigError(f"Failed to load config at {_PATH}: {e}") from e
         cls.captures_dir = data.get("captures_dir", cls.captures_dir)
+        cls.wordlists_dir = data.get("wordlists_dir", cls.wordlists_dir)
         cls.save_pcap = data.get("save_pcap", cls.save_pcap)
         cls.save_probed_ssids = bool(data.get("save_probed_ssids", cls.save_probed_ssids))
         cls.theme = data.get("theme", cls.theme)
@@ -178,6 +180,7 @@ class Config:
     def save(cls) -> None:
         text = (
             f"captures_dir = {_fmt(cls.captures_dir)}\n"
+            f"wordlists_dir = {_fmt(cls.wordlists_dir)}\n"
             f"save_pcap = {_fmt(cls.save_pcap)}\n"
             f"save_probed_ssids = {_fmt(cls.save_probed_ssids)}\n"
             f"theme = {_fmt(cls.theme)}\n"

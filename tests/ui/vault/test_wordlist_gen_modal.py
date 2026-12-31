@@ -24,7 +24,7 @@ class _Host(App):
 
 
 async def test_modal_generates_a_file_and_dismisses_with_its_path(tmp_path, monkeypatch):
-    monkeypatch.setattr(Config, "captures_dir", str(tmp_path))
+    monkeypatch.setattr(Config, "wordlists_dir", str(tmp_path))
     result: dict = {}
     app = _Host()
     modal = WordlistGenModal("ENERGYM")
@@ -46,7 +46,7 @@ async def test_modal_generates_a_file_and_dismisses_with_its_path(tmp_path, monk
 
 
 async def test_modal_rejects_empty_keywords(tmp_path, monkeypatch):
-    monkeypatch.setattr(Config, "captures_dir", str(tmp_path))
+    monkeypatch.setattr(Config, "wordlists_dir", str(tmp_path))
     result: dict = {}
     app = _Host()
     modal = WordlistGenModal()
