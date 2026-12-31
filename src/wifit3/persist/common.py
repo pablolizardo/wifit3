@@ -7,6 +7,8 @@ from typing import Optional
 _SSID_SAFE_RE = re.compile(r"[^A-Za-z0-9_-]")
 _SSID_MAX = 32
 
+PCAP_SUFFIXES = (".pcap", ".pcapng", ".cap")   # raw packet captures, as opposed to the derived .hc22000
+
 LEGACY_CAPTURE_RE = re.compile(
     r"^(?P<ssid>.+)_"
     r"(?P<bssid>[0-9a-fA-F]{2}(?:-[0-9a-fA-F]{2}){5})_"

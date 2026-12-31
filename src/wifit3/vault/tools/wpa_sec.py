@@ -12,6 +12,7 @@ from typing import Any, Dict, Optional, Sequence
 from wifit3.crack.hc22000_format import Hc22000Line
 from wifit3.models import HASHLINE_CAPTURE_TYPES, PersistedCapture, ToolCapability, ToolResult, ToolStatus
 from wifit3.models.jobs import JobAction, JobState, ToolName
+from wifit3.persist.common import PCAP_SUFFIXES as _PCAP_SUFFIXES
 from wifit3.persist.config import Config
 from wifit3.vault.tools.base import VaultTool
 from wifit3.vault.tools.wpa_sec_api import (FoundPsk, WpaSecClient, WpaSecError, WpaSecUnreachable,
@@ -21,7 +22,6 @@ from wifit3.vault.tools.wpa_sec_api import (FoundPsk, WpaSecClient, WpaSecError,
 logger = logging.getLogger(__name__)
 
 POLL_SECONDS = 60.0
-_PCAP_SUFFIXES = (".pcap", ".pcapng", ".cap")
 
 
 @dataclass

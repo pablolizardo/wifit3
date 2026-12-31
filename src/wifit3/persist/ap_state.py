@@ -16,7 +16,7 @@ from wifit3.dot11.rsn import RSN_OUI
 from wifit3.dot11.sae import SaeCommitStatus
 from wifit3.dot11.wpa import psk_bytes
 from wifit3.models import AP_RECOVERED_CAPTURE_TYPES, PSK_CAPTURE_TYPES, CaptureType, PersistedCapture
-from wifit3.persist.common import safe_ssid
+from wifit3.persist.common import PCAP_SUFFIXES, safe_ssid
 from wifit3.persist.exhaustion import (ExhaustedWordlist, read_exhausted_wordlists,
                                       state_search_failed)
 from wifit3.persist.meta import (bssid_meta_paths, meta_path, read_bssid_metas, read_meta, update_meta,
@@ -133,9 +133,11 @@ class ApState:
 
     def launch_capture(self, uploads_pcap: bool) -> Optional[PersistedCapture]:
         """The capture a tool is launched against: the newest raw .pcap for pcap uploaders
-        (WPA-Sec), else the aggregated .hc22000 the local crackers read."""
+        (WPA-Sec), else the aggregated .hc22000 the local crackers read. handshake_and_pmkid_files
+        also lists the derived .hc22000, so pcap uploaders skip anything that is not a real pcap."""
         if uploads_pcap:
-            return self.handshake_and_pmkid_files[0] if self.handshake_and_pmkid_files else None
+            return next((c for c in self.handshake_and_pmkid_files
+                         if c.path.lower().endswith(PCAP_SUFFIXES)), None)
         return self.hashline_capture
 
 

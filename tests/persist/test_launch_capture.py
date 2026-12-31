@@ -16,7 +16,9 @@ def _state(*, hashline, pcaps):
 
 
 def test_pcap_uploader_gets_the_raw_pcap_not_the_hashline():
-    state = _state(hashline=_HC, pcaps=(_PCAP,))
+    # handshake_and_pmkid_files also lists the derived .hc22000, and newest-first puts it first:
+    # the pcap uploader must still skip it and pick the real .pcap.
+    state = _state(hashline=_HC, pcaps=(_HC, _PCAP))
     assert state.launch_capture(uploads_pcap=True) is _PCAP
 
 
