@@ -501,8 +501,9 @@ class Vault:
         if not (crosses_auto_crack_threshold(before.hashlines, after.hashlines) or became_stale):
             return
         uncracked = [h.line for h in after.uncracked]
-        if after.hashline_capture is not None and tool.can_crack(uncracked):
-            self.manager.submit_job(tool.name, after.hashline_capture, self.add_extra_passwords(config),
+        capture = after.launch_capture(tool.uploads_pcap)
+        if capture is not None and tool.can_crack(uncracked):
+            self.manager.submit_job(tool.name, capture, self.add_extra_passwords(config),
                                     auto_crack=True, hashlines=[h.raw for h in after.uncracked])
 
     def record_live_verification(self, key: Key, correct: bool) -> None:

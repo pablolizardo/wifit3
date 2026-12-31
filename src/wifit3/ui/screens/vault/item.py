@@ -450,9 +450,11 @@ class _ApStatePanel(VerticalGroup):
 
     def _launch_tool(self, tool: VaultTool) -> None:
         state = self._state
-        if state is None or state.hashline_capture is None:
+        if state is None:
             return
-        capture = state.hashline_capture
+        capture = state.launch_capture(tool.uploads_pcap)
+        if capture is None:
+            return
         selected = self._selected_hashlines()
 
         def _on_config(config: dict | None) -> None:

@@ -30,6 +30,7 @@ class VaultTool(ABC):
     label: str                  # what the UI calls the tool, e.g. "Hashcat"
     capabilities: ToolCapability
     capture_types: frozenset[CaptureType]   # the capture kinds its button is offered for
+    uploads_pcap: bool = False              # launched with the raw .pcap, not the derived .hc22000
 
     @abstractmethod
     def can_crack(self, lines: Sequence[Hc22000Line]) -> bool:

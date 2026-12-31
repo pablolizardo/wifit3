@@ -43,6 +43,7 @@ class WpaSecTool(VaultTool):
     # ADOPTABLE: the capture is cracked on the server, so a relaunched wifit3 goes back to polling.
     capabilities = ToolCapability.ADOPTABLE
     capture_types = HASHLINE_CAPTURE_TYPES
+    uploads_pcap = True
 
     def __init__(self) -> None:
         self._runs: Dict[str, _Run] = {}

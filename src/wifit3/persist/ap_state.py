@@ -131,6 +131,13 @@ class ApState:
     sae_commits: tuple[SaeCommitFile, ...]                     # newest first
     uncracked_sae_commits: tuple[SaeCommitFile, ...]           # the Commits no key matches, newest first
 
+    def launch_capture(self, uploads_pcap: bool) -> Optional[PersistedCapture]:
+        """The capture a tool is launched against: the newest raw .pcap for pcap uploaders
+        (WPA-Sec), else the aggregated .hc22000 the local crackers read."""
+        if uploads_pcap:
+            return self.handshake_and_pmkid_files[0] if self.handshake_and_pmkid_files else None
+        return self.hashline_capture
+
 
 def epoch_sort_key(epoch: Optional[int]) -> tuple[bool, int]:
     """Sort key for an optional epoch; with ``reverse=True``, newest first and undated last."""
